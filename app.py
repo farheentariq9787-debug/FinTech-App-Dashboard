@@ -1,24 +1,22 @@
 
 import streamlit as st
 import pandas as pd
-import numpy as np
-import plotly.express as px
 import plotly.graph_objects as go
 from datetime import datetime
 
-# -----------------------------------
+# ----------------------------------
 # PAGE CONFIGURATION
-# -----------------------------------
+# ----------------------------------
 
 st.set_page_config(
-    page_title="Investment Robo Advisor",
-    page_icon="📈",
+    page_title="BMI Calculator",
+    page_icon="⚖️",
     layout="wide"
 )
 
-# -----------------------------------
+# ----------------------------------
 # CUSTOM CSS
-# -----------------------------------
+# ----------------------------------
 
 st.markdown("""
 <style>
@@ -31,7 +29,7 @@ h1 {
 h2, h3 {
     color: #24527a;
 }
-.metric-card {
+div[data-testid="stMetric"] {
     background-color: white;
     padding: 15px;
     border-radius: 10px;
@@ -40,541 +38,386 @@ h2, h3 {
 </style>
 """, unsafe_allow_html=True)
 
-# -----------------------------------
+# ----------------------------------
 # TITLE
-# -----------------------------------
+# ----------------------------------
 
-st.title("📈 Investment Robo Advisor")
+st.title("⚖️ BMI Calculator")
 
 st.markdown("""
-### Intelligent Portfolio Planning and Investment Analysis
+### Body Mass Index Assessment Application
 
-Build a personalized investment portfolio using your financial goals,
-investment horizon, and risk tolerance.
+Calculate your Body Mass Index (BMI), understand your BMI
+category, and explore general health information.
 """)
 
 st.info(
-    "This application provides educational investment projections "
-    "and illustrative portfolio allocations. It does not guarantee returns."
+    "BMI is a screening measure and does not independently "
+    "diagnose health conditions."
 )
 
-# -----------------------------------
-# SIDEBAR
-# -----------------------------------
+# ----------------------------------
+# SIDEBAR INPUTS
+# ----------------------------------
 
-st.sidebar.header("Investor Information")
+st.sidebar.header("Personal Information")
 
-investor_name = st.sidebar.text_input(
-    "Investor Name",
-    value="Investor"
+name = st.sidebar.text_input(
+    "Full Name",
+    value="User"
 )
 
-currency = st.sidebar.selectbox(
-    "Investment Currency",
-    ["USD", "PKR", "EUR", "GBP", "INR"]
+age = st.sidebar.number_input(
+    "Age (Years)",
+    min_value=2,
+    max_value=120,
+    value=25
 )
 
-initial_investment = st.sidebar.number_input(
-    "Initial Investment",
-    min_value=0.0,
-    value=10000.0,
-    step=1000.0
+gender = st.sidebar.selectbox(
+    "Gender",
+    ["Male", "Female", "Other", "Prefer not to say"]
 )
 
-monthly_investment = st.sidebar.number_input(
-    "Monthly Investment",
-    min_value=0.0,
-    value=500.0,
-    step=100.0
+unit = st.sidebar.selectbox(
+    "Measurement System",
+    ["Metric (kg/cm)", "Imperial (lbs/inches)"]
 )
 
-investment_years = st.sidebar.slider(
-    "Investment Horizon (Years)",
-    min_value=1,
-    max_value=40,
-    value=10
-)
+# ----------------------------------
+# BODY MEASUREMENTS
+# ----------------------------------
 
-age = st.sidebar.slider(
-    "Investor Age",
-    min_value=18,
-    max_value=80,
-    value=30
-)
-
-risk_tolerance = st.sidebar.selectbox(
-    "Risk Tolerance",
-    [
-        "Conservative",
-        "Moderate",
-        "Aggressive"
-    ]
-)
-
-investment_goal = st.sidebar.selectbox(
-    "Investment Objective",
-    [
-        "Wealth Creation",
-        "Retirement Planning",
-        "Capital Preservation",
-        "Passive Income",
-        "Education Planning"
-    ]
-)
-
-# -----------------------------------
-# PORTFOLIO ALLOCATION
-# -----------------------------------
-
-portfolio_data = {
-    "Conservative": {
-        "Stocks": 20,
-        "Bonds": 50,
-        "Gold": 15,
-        "Cash": 15,
-        "return": 5.0,
-        "risk": 7.0
-    },
-
-    "Moderate": {
-        "Stocks": 50,
-        "Bonds": 30,
-        "Gold": 10,
-        "Cash": 10,
-        "return": 7.0,
-        "risk": 12.0
-    },
-
-    "Aggressive": {
-        "Stocks": 75,
-        "Bonds": 10,
-        "Gold": 10,
-        "Cash": 5,
-        "return": 9.0,
-        "risk": 18.0
-    }
-}
-
-selected_portfolio = portfolio_data[risk_tolerance]
-
-allocation = {
-    "Stocks": selected_portfolio["Stocks"],
-    "Bonds": selected_portfolio["Bonds"],
-    "Gold": selected_portfolio["Gold"],
-    "Cash": selected_portfolio["Cash"]
-}
-
-expected_return = selected_portfolio["return"]
-estimated_risk = selected_portfolio["risk"]
-
-# -----------------------------------
-# INVESTMENT PROJECTION
-# -----------------------------------
-
-def calculate_investment(
-    initial,
-    monthly,
-    annual_return,
-    years
-):
-    monthly_rate = annual_return / 100 / 12
-    total_months = years * 12
-
-    values = []
-    balance = initial
-
-    for month in range(total_months + 1):
-
-        if month > 0:
-            balance = (
-                balance * (1 + monthly_rate)
-                + monthly
-            )
-
-        values.append({
-            "Month": month,
-            "Year": month / 12,
-            "Portfolio Value": balance
-        })
-
-    return pd.DataFrame(values)
-
-
-projection = calculate_investment(
-    initial_investment,
-    monthly_investment,
-    expected_return,
-    investment_years
-)
-
-# -----------------------------------
-# INVESTMENT SUMMARY
-# -----------------------------------
-
-total_contribution = (
-    initial_investment
-    + monthly_investment * investment_years * 12
-)
-
-final_value = projection["Portfolio Value"].iloc[-1]
-
-estimated_profit = final_value - total_contribution
-
-# -----------------------------------
-# MAIN DASHBOARD
-# -----------------------------------
-
-st.header("1. Investor Profile")
-
-col1, col2, col3, col4 = st.columns(4)
-
-col1.metric("Investor", investor_name)
-col2.metric("Age", f"{age} Years")
-col3.metric("Risk Profile", risk_tolerance)
-col4.metric("Investment Horizon", f"{investment_years} Years")
-
-st.divider()
-
-# -----------------------------------
-# PORTFOLIO METRICS
-# -----------------------------------
-
-st.header("2. Investment Portfolio Overview")
-
-col1, col2, col3, col4 = st.columns(4)
-
-col1.metric(
-    "Initial Investment",
-    f"{currency} {initial_investment:,.2f}"
-)
-
-col2.metric(
-    "Monthly Investment",
-    f"{currency} {monthly_investment:,.2f}"
-)
-
-col3.metric(
-    "Expected Annual Return",
-    f"{expected_return:.1f}%"
-)
-
-col4.metric(
-    "Estimated Annual Risk",
-    f"{estimated_risk:.1f}%"
-)
-
-st.caption(
-    "Expected return and risk are illustrative assumptions, "
-    "not forecasts or guarantees."
-)
-
-# -----------------------------------
-# PORTFOLIO ALLOCATION
-# -----------------------------------
-
-st.header("3. Recommended Asset Allocation")
-
-allocation_df = pd.DataFrame({
-    "Asset": list(allocation.keys()),
-    "Allocation (%)": list(allocation.values())
-})
+st.header("1. Enter Your Measurements")
 
 col1, col2 = st.columns(2)
 
-with col1:
+if unit == "Metric (kg/cm)":
 
-    fig = px.pie(
-        allocation_df,
-        names="Asset",
-        values="Allocation (%)",
-        hole=0.45,
-        title="Portfolio Asset Allocation",
-        color_discrete_sequence=px.colors.qualitative.Set2
-    )
-
-    fig.update_traces(
-        textposition="inside",
-        textinfo="percent+label"
-    )
-
-    st.plotly_chart(
-        fig,
-        use_container_width=True
-    )
-
-with col2:
-
-    st.subheader("Asset Allocation Details")
-
-    allocation_display = allocation_df.copy()
-
-    allocation_display["Investment Amount"] = (
-        allocation_display["Allocation (%)"]
-        / 100 * initial_investment
-    )
-
-    allocation_display["Investment Amount"] = (
-        allocation_display["Investment Amount"].map(
-            lambda x: f"{currency} {x:,.2f}"
+    with col1:
+        weight = st.number_input(
+            "Weight (kg)",
+            min_value=1.0,
+            max_value=500.0,
+            value=70.0,
+            step=0.5
         )
-    )
 
-    allocation_display["Allocation (%)"] = (
-        allocation_display["Allocation (%)"].astype(str) + "%"
-    )
+    with col2:
+        height = st.number_input(
+            "Height (cm)",
+            min_value=50.0,
+            max_value=250.0,
+            value=170.0,
+            step=0.5
+        )
 
-    st.dataframe(
-        allocation_display,
-        use_container_width=True,
-        hide_index=True
-    )
+    height_m = height / 100
+    weight_kg = weight
 
-# -----------------------------------
-# GROWTH PROJECTION
-# -----------------------------------
+else:
 
-st.header("4. Investment Growth Projection")
+    with col1:
+        weight = st.number_input(
+            "Weight (lbs)",
+            min_value=2.0,
+            max_value=1100.0,
+            value=154.0,
+            step=1.0
+        )
+
+    with col2:
+        height = st.number_input(
+            "Height (inches)",
+            min_value=20.0,
+            max_value=100.0,
+            value=67.0,
+            step=0.5
+        )
+
+    weight_kg = weight * 0.45359237
+    height_m = height * 0.0254
+
+# ----------------------------------
+# BMI CALCULATION
+# ----------------------------------
+
+bmi = weight_kg / (height_m ** 2)
+
+# ----------------------------------
+# BMI CLASSIFICATION
+# ----------------------------------
+
+def classify_bmi(value):
+
+    if value < 18.5:
+        return "Underweight", "blue"
+
+    elif value < 25:
+        return "Normal Weight", "green"
+
+    elif value < 30:
+        return "Overweight", "orange"
+
+    else:
+        return "Obesity", "red"
+
+
+category, color = classify_bmi(bmi)
+
+# ----------------------------------
+# CALCULATE HEALTHY WEIGHT RANGE
+# ----------------------------------
+
+minimum_weight = 18.5 * height_m ** 2
+maximum_weight = 24.9 * height_m ** 2
+
+# ----------------------------------
+# RESULTS
+# ----------------------------------
+
+st.divider()
+
+st.header("2. Your BMI Results")
 
 col1, col2, col3 = st.columns(3)
 
 col1.metric(
-    "Total Contributions",
-    f"{currency} {total_contribution:,.2f}"
+    "Your BMI",
+    f"{bmi:.2f}"
 )
 
 col2.metric(
-    "Projected Portfolio Value",
-    f"{currency} {final_value:,.2f}"
+    "BMI Category",
+    category
 )
 
 col3.metric(
-    "Illustrative Investment Gain",
-    f"{currency} {estimated_profit:,.2f}"
+    "Age",
+    f"{age} Years"
 )
 
-fig_growth = px.line(
-    projection,
-    x="Year",
-    y="Portfolio Value",
-    title="Projected Investment Growth",
-    labels={
-        "Year": "Investment Period (Years)",
-        "Portfolio Value": f"Portfolio Value ({currency})"
-    }
+# ----------------------------------
+# CATEGORY MESSAGE
+# ----------------------------------
+
+if age < 18:
+    st.warning(
+        "Adult BMI categories are not appropriate for children "
+        "and teenagers. BMI-for-age percentiles should be used "
+        "with age- and sex-specific growth charts."
+    )
+
+elif age >= 65:
+    st.info(
+        "BMI is only one screening measure in older adults. "
+        "Health assessment should also consider muscle mass, "
+        "nutrition, and other clinical factors."
+    )
+
+elif category == "Underweight":
+    st.info(
+        "Your BMI is below the standard adult healthy-weight range. "
+        "Consider discussing nutrition and health with a healthcare professional."
+    )
+
+elif category == "Normal Weight":
+    st.success(
+        "Your BMI is within the standard adult healthy-weight range."
+    )
+
+elif category == "Overweight":
+    st.warning(
+        "Your BMI is above the standard adult healthy-weight range. "
+        "Consider reviewing lifestyle and health factors."
+    )
+
+else:
+    st.error(
+        "Your BMI is in the adult obesity category. "
+        "Consider discussing your health and appropriate next steps "
+        "with a healthcare professional."
+    )
+
+# ----------------------------------
+# BMI VISUALIZATION
+# ----------------------------------
+
+st.header("3. BMI Category Visualization")
+
+fig = go.Figure()
+
+categories = [
+    ("Underweight", 0, 18.5, "#3498db"),
+    ("Normal", 18.5, 25, "#2ecc71"),
+    ("Overweight", 25, 30, "#f39c12"),
+    ("Obesity", 30, 45, "#e74c3c")
+]
+
+for label, start, end, bar_color in categories:
+
+    fig.add_trace(
+        go.Bar(
+            x=[end - start],
+            y=["BMI Range"],
+            base=start,
+            orientation="h",
+            name=label,
+            marker_color=bar_color,
+            hovertemplate=(
+                f"{label}: {start}–{end}"
+                "<extra></extra>"
+            )
+        )
+    )
+
+fig.add_vline(
+    x=bmi,
+    line_width=4,
+    line_dash="dash",
+    line_color="black",
+    annotation_text=f"Your BMI: {bmi:.2f}",
+    annotation_position="top"
 )
 
-fig_growth.update_traces(
-    line=dict(color="#168aad", width=3)
-)
-
-fig_growth.update_layout(
-    hovermode="x unified"
+fig.update_layout(
+    barmode="stack",
+    xaxis=dict(
+        title="Body Mass Index",
+        range=[0, 45]
+    ),
+    yaxis=dict(
+        showticklabels=False
+    ),
+    height=230,
+    legend_title="BMI Categories"
 )
 
 st.plotly_chart(
-    fig_growth,
+    fig,
     use_container_width=True
 )
 
-# -----------------------------------
-# YEARLY PROJECTION TABLE
-# -----------------------------------
+# ----------------------------------
+# HEALTHY WEIGHT RANGE
+# ----------------------------------
 
-st.subheader("Year-by-Year Investment Forecast")
+st.header("4. Healthy Weight Range")
 
-yearly_projection = projection[
-    projection["Month"] % 12 == 0
-].copy()
+col1, col2 = st.columns(2)
 
-yearly_projection["Portfolio Value"] = (
-    yearly_projection["Portfolio Value"].round(2)
+col1.metric(
+    "Lower Reference Weight",
+    f"{minimum_weight:.1f} kg"
 )
 
-yearly_projection["Total Contributions"] = (
-    initial_investment
-    + monthly_investment * yearly_projection["Month"]
+col2.metric(
+    "Upper Reference Weight",
+    f"{maximum_weight:.1f} kg"
 )
 
-yearly_projection["Estimated Gain"] = (
-    yearly_projection["Portfolio Value"]
-    - yearly_projection["Total Contributions"]
+st.caption(
+    "This range uses the standard adult BMI reference interval "
+    "of 18.5–24.9 and is not a personalized weight target."
 )
 
-yearly_projection = yearly_projection[
-    [
-        "Year",
-        "Total Contributions",
-        "Portfolio Value",
-        "Estimated Gain"
+# ----------------------------------
+# BMI CLASSIFICATION TABLE
+# ----------------------------------
+
+st.header("5. BMI Classification Guide")
+
+bmi_table = pd.DataFrame({
+    "Category": [
+        "Underweight",
+        "Normal Weight",
+        "Overweight",
+        "Obesity"
+    ],
+    "BMI Range": [
+        "Below 18.5",
+        "18.5 – 24.9",
+        "25.0 – 29.9",
+        "30.0 or above"
     ]
-]
+})
 
 st.dataframe(
-    yearly_projection,
+    bmi_table,
     use_container_width=True,
     hide_index=True
 )
 
-# -----------------------------------
-# INVESTMENT RECOMMENDATIONS
-# -----------------------------------
+# ----------------------------------
+# BMI REPORT
+# ----------------------------------
 
-st.header("5. Robo Advisor Recommendations")
-
-recommendations = {
-    "Conservative": [
-        "Prioritize capital preservation.",
-        "Maintain a relatively high allocation to bonds.",
-        "Consider diversified, high-quality fixed-income instruments.",
-        "Maintain sufficient liquidity for emergencies.",
-        "Review the portfolio periodically."
-    ],
-
-    "Moderate": [
-        "Maintain a diversified balance of stocks and bonds.",
-        "Consider broad-market equity index funds.",
-        "Use gold as a potential diversification component.",
-        "Continue regular monthly investments.",
-        "Rebalance the portfolio periodically."
-    ],
-
-    "Aggressive": [
-        "Focus on long-term capital appreciation.",
-        "Consider diversified equity index funds.",
-        "Prepare for substantial market fluctuations.",
-        "Avoid reacting emotionally to short-term volatility.",
-        "Maintain a long-term investment discipline."
-    ]
-}
-
-for recommendation in recommendations[risk_tolerance]:
-    st.markdown(f"- {recommendation}")
-
-st.markdown(
-    f"**Investment objective:** {investment_goal}"
-)
-
-# -----------------------------------
-# RISK ANALYSIS
-# -----------------------------------
-
-st.header("6. Risk Assessment")
-
-if risk_tolerance == "Conservative":
-
-    st.success(
-        "Your selected profile prioritizes capital preservation "
-        "and relatively lower portfolio volatility."
-    )
-
-elif risk_tolerance == "Moderate":
-
-    st.warning(
-        "Your selected profile balances growth opportunities "
-        "with moderate investment risk."
-    )
-
-else:
-
-    st.error(
-        "Your selected profile accepts higher market volatility "
-        "in pursuit of potentially higher long-term growth."
-    )
-
-st.markdown("""
-**Important Risk Considerations**
-
-- Actual returns may differ significantly from projections.
-- Equity markets can experience substantial losses.
-- Bonds are subject to interest-rate and credit risks.
-- Gold prices can fluctuate.
-- Inflation and currency depreciation can reduce purchasing power.
-- Past performance does not guarantee future performance.
-""")
-
-# -----------------------------------
-# DOWNLOAD REPORT
-# -----------------------------------
-
-st.header("7. Download Investment Report")
+st.header("6. Download Your BMI Report")
 
 report = f"""
-INVESTMENT ROBO ADVISOR REPORT
-================================
+BMI CALCULATOR REPORT
+============================
 
-Date: {datetime.now().strftime('%Y-%m-%d')}
+Date: {datetime.now().strftime('%Y-%m-%d %H:%M')}
 
-INVESTOR PROFILE
-----------------
-Investor: {investor_name}
+PERSONAL INFORMATION
+----------------------------
+Name: {name}
 Age: {age}
-Risk Tolerance: {risk_tolerance}
-Investment Goal: {investment_goal}
-Investment Horizon: {investment_years} Years
+Gender: {gender}
 
-INVESTMENT DETAILS
-------------------
-Currency: {currency}
-Initial Investment: {initial_investment:,.2f}
-Monthly Investment: {monthly_investment:,.2f}
+BODY MEASUREMENTS
+----------------------------
+Weight: {weight_kg:.2f} kg
+Height: {height_m:.2f} meters
 
-PORTFOLIO ALLOCATION
---------------------
-Stocks: {allocation['Stocks']}%
-Bonds: {allocation['Bonds']}%
-Gold: {allocation['Gold']}%
-Cash: {allocation['Cash']}%
+BMI RESULTS
+----------------------------
+BMI: {bmi:.2f}
+Category: {category}
 
-PROJECTED RESULTS
------------------
-Expected Annual Return: {expected_return}%
-Estimated Annual Risk: {estimated_risk}%
-Total Contributions: {total_contribution:,.2f}
-Projected Portfolio Value: {final_value:,.2f}
-Illustrative Investment Gain: {estimated_profit:,.2f}
+REFERENCE WEIGHT RANGE
+----------------------------
+Lower Reference: {minimum_weight:.2f} kg
+Upper Reference: {maximum_weight:.2f} kg
 
 DISCLAIMER
-----------
-This report is for educational purposes only.
-It is not personalized financial advice.
-Returns are hypothetical and not guaranteed.
-Investments involve risks, including possible loss of capital.
+----------------------------
+BMI is a screening measure, not a diagnosis.
+Adult BMI classifications are not appropriate for children
+and teenagers. Consult a healthcare professional for
+individual health assessment.
 """
 
 st.download_button(
-    label="📥 Download Investment Report",
+    label="📥 Download BMI Report",
     data=report,
-    file_name="investment_robo_advisor_report.txt",
+    file_name="BMI_Report.txt",
     mime="text/plain"
 )
 
-csv_data = projection.to_csv(index=False)
-
-st.download_button(
-    label="📊 Download Growth Projection (CSV)",
-    data=csv_data,
-    file_name="investment_growth_projection.csv",
-    mime="text/csv"
-)
-
-# -----------------------------------
+# ----------------------------------
 # FOOTER
-# -----------------------------------
+# ----------------------------------
 
 st.divider()
 
 st.markdown("""
-### About This Application
+### About BMI
 
-This basic robo-advisor demonstrates automated portfolio
-allocation, investment projections, and risk profiling.
+Body Mass Index is calculated by dividing weight in kilograms
+by height in meters squared.
 
-**Disclaimer:** This application is an educational prototype.
-It does not provide regulated investment advice, assess
-individual financial circumstances comprehensively, or execute
-financial transactions. Consult a qualified financial
-professional before making investment decisions.
+Formula:
+
+BMI = Weight (kg) / Height (m)²
+
+**Disclaimer:** This application is intended for educational
+and informational purposes. BMI does not measure body fat
+directly and should not be used as the sole measure of health.
 """)
 
-st.caption("Investment Robo Advisor | Built with Python and Streamlit")
+st.caption(
+    "BMI Calculator | Developed using Python and Streamlit"
+)
 
